@@ -84,13 +84,13 @@ Cada plataforma possui sua própria release:
 
 - **PC / Windows** — [**pc-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/pc-1.0)
 
-  `FrivClassicReborn-win-x64.zip` (197 MB). Versão portátil: extraia e execute `Friv Classic Reborn.exe`.
+  `FrivClassicReborn-win-x64.zip` (420 MB). Versão portátil: extraia e execute `Friv Classic Reborn.exe`.
 
   Para jogar todos os 341 jogos offline, extraia também o pacote `games-1.0` dentro de `resources\web\`.
 
 - **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
 
-  `FrivClassicReborn.apk` (91 MB). Roda do Android 6.0 (API 23) ao Android 16 (API 36). Inclui 16 jogos offline desde a instalação; os demais são baixados e armazenados em cache conforme você joga.
+  `FrivClassicReborn.apk` (314 MB). Roda do Android 6.0 (API 23) ao Android 16 (API 36). Inclui 80 jogos offline desde a instalação — inclusive todos os que não existem mais no servidor original; os demais são baixados e armazenados em cache conforme você joga.
 
 - **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
 
@@ -184,13 +184,13 @@ Each platform has its own release:
 
 - **PC / Windows** — [**pc-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/pc-1.0)
 
-  `FrivClassicReborn-win-x64.zip` (197 MB). Portable version: extract and run `Friv Classic Reborn.exe`.
+  `FrivClassicReborn-win-x64.zip` (420 MB). Portable version: extract and run `Friv Classic Reborn.exe`.
 
   For full offline access to all 341 games, also extract the `games-1.0` package into `resources\web\`.
 
 - **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
 
-  `FrivClassicReborn.apk` (91 MB). Includes 16 games available offline from the start; the remaining games are downloaded and cached as you play.
+  `FrivClassicReborn.apk` (314 MB). Includes 80 games available offline from the start, including every title that no longer exists on the original server; the remaining games are downloaded and cached as you play.
 
 - **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
 

@@ -1,5 +1,7 @@
-# Jogos embutidos no APK (funcionam offline de fábrica).
-# Os demais são baixados do servidor original e guardados em cache na primeira vez.
+# Jogos embutidos no APK e no pacote portátil do Windows (funcionam offline de fábrica).
+# Inclui os títulos que não existem mais em www.friv.com/z/games — sem eles o catálogo
+# teria jogos impossíveis de abrir. Os demais são baixados do servidor original e
+# guardados em cache na primeira vez.
 3pandas
 3pandasnight
 amigopancho
@@ -16,3 +18,67 @@ roguesoul
 snailbob
 wheely2
 zuma
+adamandeve
+adamandeve2
+ageofwar
+anikasodyssey
+babycarejack
+barbieburgers
+celebrityhunt
+deadtreedefender
+dieselanddeath
+easyjoe
+electricman
+fallenfromthemoon
+fancypantsadventure
+fancypantsadventure2
+farmbee
+fashiondesignernewyork
+fashiondesignerworldtour
+fastdicewars
+firstdayatschool
+fishtalesdeluxe
+flagman
+harrythehamster
+hollywoodbeautysecrets
+iwannawin
+intrusion
+kickbuttowski
+littlewheel
+lovetesterdeluxe
+meandmydonkey
+miniscientist
+monkeyfu
+monsterhighrockband
+murder
+myangel
+myrollercoaster
+neilthenail
+noitcelfer
+pacxon
+papasfreezeria
+papastacomia
+parkingmania
+petgroomingstudio
+pinupfacialbeauty
+pottyracers
+powerpamplona
+rockyrider
+samispetcare
+santaschimneytrouble
+sarassugarcookies
+sarasredvelvetcake
+sarassuperspa
+scifighters
+selenasdaterush
+sleepwalk
+squareheroorigins
+starscramble
+strikeforcekitty2
+superbabysitter
+supermarioflash
+themagician
+themilkquest
+timekiller
+twee
+vampireskills

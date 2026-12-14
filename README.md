@@ -27,7 +27,6 @@ Com uma interface inspirada no portal original, o projeto reúne **341 jogos**, 
 - **Windows:** aplicativo baseado em Electron.
 - **Linux:** suporte em desenvolvimento.
 - **Android:** aplicativo em formato APK.
-- **Linux:** AppImage, pacote `.deb` (Debian/Ubuntu) e portátil `.tar.gz`.
 
 ## 🛠️ Tecnologias
 

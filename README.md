@@ -70,11 +70,13 @@ Builds: `npm run build:desktop` gera a pasta portátil do desktop e `npm run bui
 
 ## ⬇️ Baixar pronto para usar
 
-Na release [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0):
+Cada plataforma tem sua própria release:
 
-- **Android** — `FrivClassicReborn.apk` (91 MB): 16 jogos offline de fábrica, o resto entra em cache ao jogar.
-- **Windows** — `FrivClassicReborn-win-x64.zip` (197 MB): portátil, extraia e rode `Friv Classic Reborn.exe`.
+- **PC / Windows** — [**pc-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/pc-1.0):
+  `FrivClassicReborn-win-x64.zip` (197 MB), portátil. Extraia e rode `Friv Classic Reborn.exe`.
   Para ficar 100% offline, extraia também o zip da release `games-1.0` em `resources\web\`.
+- **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0):
+  `FrivClassicReborn.apk` (91 MB), com 16 jogos offline de fábrica; o resto entra em cache ao jogar.
 
 ## 📜 Créditos
 
@@ -164,11 +166,13 @@ Builds: `npm run build:desktop` produces the portable desktop folder and `npm ru
 
 ## ⬇️ Ready-to-run downloads
 
-From the [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0) release:
+Each platform ships its own release:
 
-- **Android** — `FrivClassicReborn.apk` (91 MB): 16 games offline out of the box, the rest is cached as you play.
-- **Windows** — `FrivClassicReborn-win-x64.zip` (197 MB): portable, extract and run `Friv Classic Reborn.exe`.
+- **PC / Windows** — [**pc-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/pc-1.0):
+  `FrivClassicReborn-win-x64.zip` (197 MB), portable. Extract and run `Friv Classic Reborn.exe`.
   For full offline play, also extract the `games-1.0` zip into `resources\web\`.
+- **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0):
+  `FrivClassicReborn.apk` (91 MB), 16 games offline out of the box, the rest is cached as you play.
 
 ## 📜 Credits
 

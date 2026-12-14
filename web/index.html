@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Friv Classic Reborn — os clássicos estão de volta</title>
+<meta name="description" content="Friv Classic Reborn: 341 jogos clássicos do Friv rodando no navegador, no desktop e no Android. Sem Flash instalado, sem plugins, com funcionamento offline.">
+<meta name="theme-color" content="#4b0082">
+<link rel="icon" href="assets/img/frivIcon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <img class="splash-logo" src="assets/ruffle/friv-logo-classic-loader.svg" alt="Friv Classic">
+    <div class="splash-bar"><i></i></div>
+    <p class="splash-note">carregando os clássicos…</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="Friv Classic Reborn — início">
+    <img src="assets/ruffle/friv-logo-classic-loader.svg" alt="">
+    <span class="brand-text">Classic <b>Reborn</b></span>
+  </a>
+
+  <form class="search" role="search" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.3-4.3M10.8 18a7.2 7.2 0 1 0 0-14.4 7.2 7.2 0 0 0 0 14.4z"/></svg>
+    <input id="q" type="search" placeholder="Buscar jogo (ex.: pandas, moto, pizza)" aria-label="Buscar jogo">
+    <kbd>/</kbd>
+  </form>
+
+  <nav class="nav">
+    <button class="nav-btn" id="nav-all" data-view="all" type="button">Jogos</button>
+    <button class="nav-btn" id="nav-fav" data-view="fav" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+      Favoritos
+    </button>
+    <button class="nav-btn nav-btn-icon" id="btn-random" type="button" title="Jogo aleatório" aria-label="Jogo aleatório">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4l9 14h3M4 19h4l9-14h3M17 3l3 2-3 2M17 17l3 2-3 2"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <p class="hero-kicker">2006 → 2020 · de volta ao menu laranja e roxo</p>
+      <h1>Os clássicos do Friv,<br><span>vivos de novo.</span></h1>
+      <p class="hero-sub"><b id="hero-count">341</b> jogos originais rodando com Ruffle, direto do seu computador. Sem Flash, sem instalador, sem internet.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btn-play-random" type="button">Jogar um aleatório</button>
+        <button class="btn btn-ghost" id="btn-resume" type="button" hidden>Continuar <span id="resume-title"></span></button>
+      </div>
+      <ul class="hero-stats">
+        <li><b id="stat-flash">314</b><span>jogos Flash preservados</span></li>
+        <li><b id="stat-html">27</b><span>jogos HTML5</span></li>
+        <li><b id="stat-offline">100%</b><span>offline</span></li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="tile t1"><img data-thumb="motox3m" alt=""></div>
+      <div class="tile t2"><img data-thumb="papaspizzeria" alt=""></div>
+      <div class="tile t3"><img data-thumb="fireboyandwatergirlforest" alt=""></div>
+      <div class="tile t4"><img data-thumb="bloons" alt=""></div>
+      <div class="tile t5"><img data-thumb="3pandas" alt=""></div>
+    </div>
+  </section>
+
+  <section class="rail" id="rail-recent" hidden>
+    <header class="rail-head">
+      <h2>Continuar jogando</h2>
+      <button class="link-btn" id="clear-recent" type="button">limpar</button>
+    </header>
+    <div class="rail-track" id="recent-track"></div>
+  </section>
+
+  <section class="rail" id="rail-fav" hidden>
+    <header class="rail-head">
+      <h2>Seus favoritos</h2>
+      <span class="rail-note">salvos neste dispositivo</span>
+    </header>
+    <div class="rail-track" id="fav-track"></div>
+  </section>
+
+  <section class="library" id="library">
+    <header class="library-head">
+      <div>
+        <h2 id="library-title">Todos os jogos</h2>
+        <p id="library-meta">341 jogos · ordenados de A a Z</p>
+      </div>
+      <div class="chips" id="chips" role="tablist" aria-label="Categorias"></div>
+    </header>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Nenhum jogo encontrado. Tente outro termo.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>
+    <strong>Friv Classic Reborn</strong>
+    <span>Projeto de preservação · jogos © de seus respectivos autores</span>
+  </div>
+  <div class="footer-links">
+    <button class="link-btn" id="btn-install" type="button" hidden>instalar app</button>
+    <span id="cache-info">biblioteca local</span>
+    <button class="link-btn" id="btn-about" type="button">sobre</button>
+  </div>
+</footer>
+
+<!-- Player -->
+<section id="player" class="player" hidden aria-label="Player do jogo">
+  <header class="player-bar">
+    <button class="icon-btn" id="player-back" type="button" title="Voltar (Esc)" aria-label="Voltar">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="player-title">
+      <h2 id="player-name">—</h2>
+      <p id="player-desc"></p>
+    </div>
+    <div class="player-tools">
+      <button class="icon-btn" id="player-fav" type="button" title="Favoritar" aria-label="Favoritar">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+      </button>
+      <button class="icon-btn" id="player-reload" type="button" title="Recarregar" aria-label="Recarregar">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="player-next" type="button" title="Próximo aleatório" aria-label="Próximo aleatório">
+        <svg viewBox="0 0 24 24"><path d="M4 5h4l9 14h3M4 19h4l9-14h3M17 3l3 2-3 2M17 17l3 2-3 2"/></svg>
+      </button>
+      <button class="icon-btn" id="player-full" type="button" title="Tela cheia (F)" aria-label="Tela cheia">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="player-stage" id="stage">
+    <div class="stage-loading" id="stage-loading"><i></i><span>preparando o jogo…</span></div>
+    <div class="stage-error" id="stage-error" hidden>
+      <p>Este jogo não pôde ser carregado.</p>
+      <small id="stage-error-detail"></small>
+    </div>
+  </div>
+  <div class="player-hint" id="player-hint"><kbd>Esc</kbd> voltar · <kbd>F</kbd> tela cheia</div>
+</section>
+
+<div class="modal" id="about" hidden>
+  <div class="modal-card">
+    <button class="modal-close" data-close type="button" aria-label="Fechar">×</button>
+    <h2>Sobre o projeto</h2>
+    <p><b>Friv Classic Reborn</b> reconstrói o velho menu do Friv como aplicativo moderno: um catálogo offline com <b id="about-count">341</b> jogos originais, player Flash em WebAssembly (Ruffle) e versões para navegador, desktop e Android.</p>
+    <p>Os jogos rodam localmente a partir de <code>web/games/</code>; miniaturas e conteúdo pertencem aos seus autores originais e ficam aqui apenas para preservação histórica.</p>
+    <p class="modal-meta" id="about-meta"></p>
+    <ul class="modal-keys">
+      <li><kbd>Esc</kbd> fecha o jogo</li>
+      <li><kbd>F</kbd> tela cheia</li>
+      <li><kbd>/</kbd> busca</li>
+    </ul>
+  </div>
+</div>
+
+<script src="vendor/ruffle/ruffle.js"></script>
+<script src="data/games.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

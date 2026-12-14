@@ -1,0 +1,18 @@
+# Jogos embutidos no APK (funcionam offline de fábrica).
+# Os demais são baixados do servidor original e guardados em cache na primeira vez.
+3pandas
+3pandasnight
+amigopancho
+bloons
+cactusmccoy
+civiballs
+finalninjazero
+fireboyandwatergirlforest
+motox3mspookyland
+papasburgeria
+papaspizzeria
+portaltheflashversion
+roguesoul
+snailbob
+wheely2
+zuma

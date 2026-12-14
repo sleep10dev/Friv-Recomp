@@ -1,0 +1,21 @@
+# dependências e artefatos de build
+node_modules/
+dist/
+android/build/
+android/app/src/main/assets/web/
+android/android-keys/
+*.apk
+*.idsig
+
+# backup do site original (não versionado)
+_original-site/
+
+# biblioteca de jogos (1,6 GB) — baixe com: npm run fetch-games
+web/games/
+web/.cache/
+
+# sistema
+Thumbs.db
+desktop.ini
+*.log
+.DS_Store

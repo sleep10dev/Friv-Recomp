@@ -1,0 +1,13 @@
+# binários e assets de jogos sem conversão de linha
+*.swf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.wasm binary
+*.mp3 binary
+*.ogg binary
+*.zip binary

@@ -1,0 +1,59 @@
+{
+  "name": "friv-classic-reborn",
+  "productName": "Friv Classic Reborn",
+  "version": "1.0.0",
+  "description": "Friv Classic Reborn — 341 clássicos do Friv em um launcher moderno e offline.",
+  "main": "desktop/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "desktop": "electron .",
+    "build:desktop": "node tools/build-desktop.mjs",
+    "build:android": "bash tools/build-android.sh",
+    "smoke": "electron tools/smoke-electron.cjs",
+    "fetch-games": "node tools/fetch-games.mjs",
+    "sync:assets": "node tools/sync-assets.mjs"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ai.reborn.frivclassic",
+    "productName": "Friv Classic Reborn",
+    "copyright": "Projeto de preservação — jogos © seus autores",
+    "directories": {
+      "output": "dist/desktop"
+    },
+    "files": [
+      "desktop/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "web",
+        "to": "web"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "mac": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.png"
+    }
+  },
+  "author": "Friv Classic Reborn"
+}

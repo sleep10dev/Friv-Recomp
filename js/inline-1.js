@@ -1,0 +1,1 @@
+function removeSpinner(){console.log("remove spinner - index");}

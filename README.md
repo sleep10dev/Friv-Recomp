@@ -50,9 +50,130 @@ O catálogo foi reconstruído a partir dos dados do menu Flash original do Friv.
 
 ## 📦 Biblioteca de jogos
 
-O código, o catálogo e as miniaturas estão versionados neste repositório. Os arquivos dos jogos (aproximadamente 1,6 GB) são distribuídos separadamente.
+O código-fonte, o catálogo e as miniaturas estão disponíveis neste repositório. Os arquivos dos jogos (aproximadamente 1,6 GB) são distribuídos separadamente.
 
-- Baixe todos os jogos pela release [**games-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/games-1.0) e extraia o conteúdo dentro de `web/`, mantendo a estrutura `web/games/<slug>/...`.
-- Ou baixe os arquivos necessários do servidor original usando `npm run fetch-games`.
+- Baixe todos os jogos pela release [**games-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/games-1.0).
+- Ou baixe os arquivos necessários do servidor original usando o sistema de download do projeto.
 
-Sem esses arquivos
+Os jogos também podem ser baixados automaticamente na primeira vez que são abertos e armazenados em cache para utilização posterior offline.
+
+## ⬇️ Baixar pronto para usar
+
+Cada plataforma possui sua própria release:
+
+- **PC / Windows** — [**pc-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/pc-1.0)
+
+  `FrivClassicReborn-win-x64.zip` (197 MB). Versão portátil: extraia e execute `Friv Classic Reborn.exe`.
+
+  Para jogar todos os 341 jogos offline, extraia também o pacote `games-1.0` dentro de `resources\web\`.
+
+- **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
+
+  `FrivClassicReborn.apk` (91 MB). Inclui 16 jogos offline desde a instalação; os demais são baixados e armazenados em cache conforme você joga.
+
+## 📜 Créditos e agradecimentos
+
+Este projeto possui finalidade de preservação histórica e recriação da experiência original do Friv.
+
+Agradecimentos ao **[Friv Classic](https://www.frivclassic.com/)** pela inspiração e referência para este projeto.
+
+Os jogos, personagens, nomes, descrições e miniaturas pertencem aos seus respectivos autores e detentores de direitos.
+
+Este repositório disponibiliza o código-fonte, o catálogo e as miniaturas. Os arquivos dos jogos são obtidos separadamente.
+
+O Ruffle é distribuído sob as licenças MIT e Apache 2.0.
+
+---
+
+**Friv Classic Reborn — revivendo a nostalgia dos jogos de navegador.**
+
+---
+
+# 🇺🇸 Friv Classic Reborn
+
+**The nostalgia of classic browser games is back!**
+
+Friv Classic Reborn is a preservation and recreation project inspired by the original Friv menu, bringing back the experience that defined a generation of gamers.
+
+Featuring an interface inspired by the original portal, the project brings together **341 games**, combining Flash and HTML5 titles in a modern, cross-platform experience without requiring the old Flash plugin.
+
+## ✨ Features
+
+- Interface inspired by classic Friv.
+- Catalog featuring 341 games.
+- Support for Flash and HTML5 games.
+- Flash game emulation powered by Ruffle.
+- Search by name and description.
+- Category filters.
+- Favorites system.
+- Recently played games.
+- Fullscreen mode and keyboard navigation.
+- Responsive interface.
+- Offline support.
+- Browser, Windows and Android compatibility.
+
+## 💻 Platforms
+
+- **Web:** play directly in your browser.
+- **Windows:** Electron-based desktop application.
+- **Linux:** support in development.
+- **Android:** APK application.
+
+## 🛠️ Technologies
+
+- HTML, CSS and JavaScript.
+- Ruffle (WebAssembly).
+- Electron.
+- Android WebView.
+- Service Worker.
+- Node.js.
+
+## 📊 Game Catalog
+
+| Content | Quantity |
+|---|---:|
+| Total games | 341 |
+| Flash games | 314 |
+| HTML5 games | 27 |
+| Original thumbnails | 339 |
+
+The catalog was reconstructed from data recovered from the original Friv Flash menu.
+
+## 📦 Game Library
+
+The source code, catalog and thumbnails are available in this repository. The game files (approximately 1.6 GB) are distributed separately.
+
+- Download the complete collection from the [**games-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/games-1.0) release.
+- Alternatively, missing files can be downloaded automatically from the original server.
+
+Games can also be downloaded automatically the first time they are opened and cached for later offline use.
+
+## ⬇️ Ready-to-Run Downloads
+
+Each platform has its own release:
+
+- **PC / Windows** — [**pc-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/pc-1.0)
+
+  `FrivClassicReborn-win-x64.zip` (197 MB). Portable version: extract and run `Friv Classic Reborn.exe`.
+
+  For full offline access to all 341 games, also extract the `games-1.0` package into `resources\web\`.
+
+- **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
+
+  `FrivClassicReborn.apk` (91 MB). Includes 16 games available offline from the start; the remaining games are downloaded and cached as you play.
+
+## 📜 Credits and Acknowledgements
+
+This project is intended for historical preservation and recreation of the original Friv experience.
+
+Special thanks to **[Friv Classic](https://www.frivclassic.com/)** for the inspiration and reference behind this project.
+
+Games, characters, names, descriptions and thumbnails belong to their respective creators and rights holders.
+
+This repository provides the source code, catalog and thumbnails. Game files are obtained separately.
+
+Ruffle is distributed under the MIT and Apache 2.0 licenses.
+
+---
+
+**Friv Classic Reborn — bringing back the nostalgia of browser gaming.**

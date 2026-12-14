@@ -27,6 +27,7 @@
     view: 'all',
     favs: new Set(LS.get('favs', [])),
     recent: LS.get('recent', []).filter(r => BY_ID.has(r.id)),
+    pad: LS.get('pad', null),
     current: null
   };
 
@@ -227,6 +228,58 @@
   let rufflePlayer = null;
   let openSeq = 0;
 
+  /* ---------------- controles na tela ----------------
+     Muitos jogos do Friv só respondem ao teclado. Em vez de esperar um teclado
+     físico, os botões da tela emitem KeyboardEvent no player do Ruffle — a mesma
+     via que o teclado virtual do próprio Ruffle usa. */
+  const PAD_KEYS = {
+    ArrowUp: ['ArrowUp', 38],
+    ArrowDown: ['ArrowDown', 40],
+    ArrowLeft: ['ArrowLeft', 37],
+    ArrowRight: ['ArrowRight', 39],
+    Space: [' ', 32],
+    Enter: ['Enter', 13],
+    ControlLeft: ['Control', 17],
+    KeyZ: ['z', 90],
+    KeyX: ['x', 88],
+    KeyA: ['a', 65],
+    KeyS: ['s', 83],
+    KeyD: ['d', 68]
+  };
+
+  function padKey(code, down) {
+    const p = $('#stage ruffle-player');
+    const info = PAD_KEYS[code];
+    if (!p || !info) return;
+    try { p.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+    const ev = new KeyboardEvent(down ? 'keydown' : 'keyup', {
+      key: info[0], code, bubbles: true, cancelable: true, composed: true
+    });
+    Object.defineProperty(ev, 'keyCode', { get: () => info[1] });
+    Object.defineProperty(ev, 'which', { get: () => info[1] });
+    ev.fcrPad = true;
+    /* Dispara dentro do shadow root: o evento sobe (composed) e alcança ouvintes
+       do próprio Ruffle, do host, do documento e da janela de uma só vez. */
+    const sr = p.shadowRoot;
+    const inner = sr && (sr.querySelector('ruffle-container') || sr.querySelector('ruffle-stage') || sr.querySelector('canvas'));
+    (inner || p).dispatchEvent(ev);
+  }
+
+  function padOn() {
+    if (state.pad === null) return window.matchMedia('(pointer: coarse)').matches;
+    return !!state.pad;
+  }
+
+  function syncPad() {
+    const pad = $('#touchpad');
+    const btn = $('#player-pad');
+    const on = !!state.current && state.current.kind === 'flash' && padOn();
+    pad.hidden = !on;
+    btn.hidden = !state.current || state.current.kind !== 'flash';
+    btn.classList.toggle('on', padOn());
+    btn.setAttribute('aria-pressed', String(padOn()));
+  }
+
   /* URL absoluta a partir do documento: independe de /index.html, de hash routing
      e de a página ter sido aberta em http://, file:// ou dentro do app desktop. */
   function gameUrl(g) {
@@ -335,6 +388,7 @@
       stage.appendChild(frame);
       setTimeout(() => fail(shown + ' — o jogo HTML5 não terminou de carregar em 30 s.'), 30000);
     }
+    syncPad();
     if (opts.autoplay) document.activeElement && document.activeElement.blur();
   }
 
@@ -345,6 +399,7 @@
     state.current = null;
     $('#player').hidden = true;
     document.body.style.overflow = '';
+    syncPad();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (!opts.keepHash) history.pushState(null, '', '#/');
   }
@@ -424,12 +479,34 @@
     $('#player-full').addEventListener('click', fullscreen);
     $('#player-fav').addEventListener('click', () => state.current && toggleFav(state.current.id));
 
+    $('#player-pad').addEventListener('click', () => {
+      state.pad = !padOn();
+      LS.set('pad', state.pad);
+      syncPad();
+    });
+
+    document.querySelectorAll('#touchpad .pad-btn').forEach(btn => {
+      const code = btn.dataset.key;
+      const release = () => { if (!btn.classList.contains('is-down')) return; btn.classList.remove('is-down'); padKey(code, false); };
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (btn.setPointerCapture) { try { btn.setPointerCapture(e.pointerId); } catch (_) { /* noop */ } }
+        btn.classList.add('is-down');
+        padKey(code, true);
+      });
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('lostpointercapture', release);
+      btn.addEventListener('contextmenu', e => e.preventDefault());
+    });
+
     $('#btn-about').addEventListener('click', () => { $('#about').hidden = false; });
     $('#about').addEventListener('click', e => {
       if (e.target.id === 'about' || e.target.hasAttribute('data-close')) $('#about').hidden = true;
     });
 
     document.addEventListener('keydown', e => {
+      if (e.fcrPad) return;
       const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
       if (e.key === '/' && !typing) { e.preventDefault(); search.focus(); return; }
       if (e.key === 'Escape') {

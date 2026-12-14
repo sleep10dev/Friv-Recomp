@@ -17,6 +17,7 @@ Com uma interface inspirada no portal original, o projeto reúne **341 jogos**, 
 - Sistema de favoritos.
 - Histórico de jogos recentes.
 - Tela cheia e navegação por teclado.
+- Controles na tela (setas, espaço, Z/X, Ctrl, A/S/D) para jogos que exigem teclado no celular.
 - Interface responsiva.
 - Suporte a funcionamento offline.
 - Compatibilidade com navegador, Windows, Linux e Android.
@@ -90,7 +91,7 @@ Cada plataforma possui sua própria release:
 
 - **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
 
-  `FrivClassicReborn.apk` (314 MB). Roda do Android 6.0 (API 23) ao Android 16 (API 36). Inclui 80 jogos offline desde a instalação — inclusive todos os que não existem mais no servidor original; os demais são baixados e armazenados em cache conforme você joga.
+  `FrivClassicReborn.apk` (314 MB). Roda do Android 6.0 (API 23) ao Android 16 (API 36), com controle na tela para os jogos de teclado. Inclui 80 jogos offline desde a instalação — inclusive todos os que não existem mais no servidor original; os demais são baixados e armazenados em cache conforme você joga.
 
 - **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
 

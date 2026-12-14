@@ -575,3 +575,66 @@ kbd {
 [hidden] { display: none !important; }
 
 #btn-install[hidden] { display: none !important; }
+
+/* ---------- controles na tela (jogos de teclado no celular) ---------- */
+.touchpad {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  z-index: 5;
+}
+.touchpad[hidden] { display: none; }
+.pad-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 4px;
+  pointer-events: auto;
+}
+.pad-dpad .up { grid-area: 1 / 2; }
+.pad-dpad .left { grid-area: 2 / 1; }
+.pad-dpad .down { grid-area: 2 / 2; }
+.pad-dpad .right { grid-area: 2 / 3; }
+.pad-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 46px);
+  gap: 4px;
+  pointer-events: auto;
+}
+.pad-actions .wide { grid-column: span 3; font-size: 10px; letter-spacing: .06em; }
+.pad-btn {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(20, 0, 34, .55);
+  color: #fff;
+  font: 600 15px/1 var(--body, system-ui), sans-serif;
+  backdrop-filter: blur(4px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pad-btn.wide { width: auto; }
+.pad-btn:active, .pad-btn.is-down {
+  background: rgba(255, 255, 60, .85);
+  color: #2a0049;
+  border-color: rgba(255, 255, 60, .95);
+  transform: scale(.96);
+}
+@media (max-width: 430px) {
+  .pad-dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); }
+  .pad-actions { grid-template-columns: repeat(4, 42px); }
+  .pad-btn { width: 42px; height: 42px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .touchpad.forced { display: flex; }
+}

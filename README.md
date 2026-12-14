@@ -68,6 +68,14 @@ Use o endereço `friv.com.localhost` e não `127.0.0.1`: parte dos jogos HTML5 v
 
 Builds: `npm run build:desktop` gera a pasta portátil do desktop e `npm run build:android` gera o APK assinado.
 
+## ⬇️ Baixar pronto para usar
+
+Na release [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0):
+
+- **Android** — `FrivClassicReborn.apk` (91 MB): 16 jogos offline de fábrica, o resto entra em cache ao jogar.
+- **Windows** — `FrivClassicReborn-win-x64.zip` (197 MB): portátil, extraia e rode `Friv Classic Reborn.exe`.
+  Para ficar 100% offline, extraia também o zip da release `games-1.0` em `resources\web\`.
+
 ## 📜 Créditos
 
 Este projeto possui finalidade de preservação histórica e recriação da experiência original do Friv.
@@ -153,6 +161,14 @@ npm start             # opens http://friv.com.localhost:4180
 Use `friv.com.localhost` rather than `127.0.0.1`: some HTML5 games check the domain and only run on `friv.com` hosts.
 
 Builds: `npm run build:desktop` produces the portable desktop folder and `npm run build:android` produces the signed APK.
+
+## ⬇️ Ready-to-run downloads
+
+From the [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0) release:
+
+- **Android** — `FrivClassicReborn.apk` (91 MB): 16 games offline out of the box, the rest is cached as you play.
+- **Windows** — `FrivClassicReborn-win-x64.zip` (197 MB): portable, extract and run `Friv Classic Reborn.exe`.
+  For full offline play, also extract the `games-1.0` zip into `resources\web\`.
 
 ## 📜 Credits
 

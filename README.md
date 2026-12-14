@@ -19,7 +19,7 @@ Com uma interface inspirada no portal original, o projeto reúne **341 jogos**, 
 - Tela cheia e navegação por teclado.
 - Interface responsiva.
 - Suporte a funcionamento offline.
-- Compatibilidade com navegador, Windows e Android.
+- Compatibilidade com navegador, Windows, Linux e Android.
 
 ## 💻 Plataformas
 
@@ -27,6 +27,7 @@ Com uma interface inspirada no portal original, o projeto reúne **341 jogos**, 
 - **Windows:** aplicativo baseado em Electron.
 - **Linux:** suporte em desenvolvimento.
 - **Android:** aplicativo em formato APK.
+- **Linux:** AppImage, pacote `.deb` (Debian/Ubuntu) e portátil `.tar.gz`.
 
 ## 🛠️ Tecnologias
 
@@ -71,6 +72,14 @@ Cada plataforma possui sua própria release:
 
   `FrivClassicReborn.apk` (91 MB). Inclui 16 jogos offline desde a instalação; os demais são baixados e armazenados em cache conforme você joga.
 
+- **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
+
+  AppImage `FrivClassicReborn-1.0.0-x86_64.AppImage` (184 MB): `chmod +x` e execute.
+
+  Debian/Ubuntu `.deb` `friv-classic-reborn_1.0.0_amd64.deb` (192 MB): `sudo apt install ./friv-classic-reborn_1.0.0_amd64.deb` (cria o atalho no menu de aplicativos).
+
+  Portátil `FrivClassicReborn-1.0.0-linux-x64.tar.gz` (201 MB): extraia e rode `./friv-classic-reborn`.
+
 ## 📜 Créditos e agradecimentos
 
 Este projeto possui finalidade de preservação histórica e recriação da experiência original do Friv.
@@ -110,7 +119,7 @@ Featuring an interface inspired by the original portal, the project brings toget
 - Fullscreen mode and keyboard navigation.
 - Responsive interface.
 - Offline support.
-- Browser, Windows and Android compatibility.
+- Browser, Windows, Linux and Android compatibility.
 
 ## 💻 Platforms
 
@@ -118,6 +127,7 @@ Featuring an interface inspired by the original portal, the project brings toget
 - **Windows:** Electron-based desktop application.
 - **Linux:** support in development.
 - **Android:** APK application.
+- **Linux:** AppImage, `.deb` package (Debian/Ubuntu) and portable `.tar.gz`.
 
 ## 🛠️ Technologies
 
@@ -161,6 +171,14 @@ Each platform has its own release:
 - **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
 
   `FrivClassicReborn.apk` (91 MB). Includes 16 games available offline from the start; the remaining games are downloaded and cached as you play.
+
+- **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
+
+  AppImage `FrivClassicReborn-1.0.0-x86_64.AppImage` (184 MB): `chmod +x` and run it.
+
+  Debian/Ubuntu `.deb` `friv-classic-reborn_1.0.0_amd64.deb` (192 MB): `sudo apt install ./friv-classic-reborn_1.0.0_amd64.deb` (adds an application menu entry).
+
+  Portable `FrivClassicReborn-1.0.0-linux-x64.tar.gz` (201 MB): extract and run `./friv-classic-reborn`.
 
 ## 📜 Credits and Acknowledgements
 

@@ -12,6 +12,7 @@
     "build:android": "bash tools/build-android.sh",
     "smoke": "electron tools/smoke-electron.cjs",
     "fetch-games": "node tools/fetch-games.mjs",
+    "verify": "node tools/verify-games.mjs",
     "sync:assets": "node tools/sync-assets.mjs",
     "build:linux": "electron-builder --linux AppImage deb",
     "build:linux:appimage": "electron-builder --linux AppImage",

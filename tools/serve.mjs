@@ -61,12 +61,20 @@ const server = http.createServer(async (req, res) => {
     }
     const stat = fs.statSync(file);
     const ext = path.extname(file).toLowerCase();
+    const etag = 'W/"' + stat.size.toString(16) + '-' + Math.floor(stat.mtimeMs).toString(16) + '"';
+    const revalidate = /^\.(html|js|mjs|json|webmanifest|css)$/.test(ext);
     const head = {
       'content-type': MIME[ext] || 'application/octet-stream',
-      'content-length': stat.size,
-      'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000',
-      'access-control-allow-origin': '*'
+      'cache-control': revalidate ? 'no-cache' : 'public, max-age=31536000',
+      'access-control-allow-origin': '*',
+      'etag': etag,
+      'last-modified': stat.mtime.toUTCString()
     };
+    if (revalidate && req.headers['if-none-match'] === etag) {
+      res.writeHead(304, head);
+      return res.end();
+    }
+    head['content-length'] = stat.size;
     res.writeHead(200, head);
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
@@ -76,5 +84,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log('Friv Classic Reborn → http://127.0.0.1:' + PORT);
+  console.log('Friv Classic Reborn → http://friv.com.localhost:' + PORT + '/');
+  console.log('  (use este endereço: vários SWFs do Friv são amarrados ao domínio e mostram');
+  console.log('   "The game is sitelocked" quando abertos por 127.0.0.1)');
 });

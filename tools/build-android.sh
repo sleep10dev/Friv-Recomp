@@ -2,21 +2,28 @@
 set -euo pipefail
 
 SDK="${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}"
-BT="$SDK/build-tools/35.0.0"
-AJ="$SDK/platforms/android-34/android.jar"
+
+# Usa o build-tools e a plataforma mais recentes instalados no SDK.
+BT="$(ls -d "$SDK"/build-tools/*/ 2>/dev/null | sort -V | tail -1)"
+BT="${BT%/}"
+[ -x "$BT/aapt2.exe" ] || { echo "Android build-tools nao encontrado em $SDK (instale em https://developer.android.com/studio)" >&2; exit 1; }
+AJ="$(ls "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)"
+[ -f "$AJ" ] || { echo "Android platform (android.jar) nao encontrada em $SDK" >&2; exit 1; }
+
+MIN_SDK=23
+TARGET_SDK=36
 HERE="$(cd "$(dirname "$0")/../android" && pwd)"
 OUT="$HERE/../dist"
 APK_NAME="FrivClassicReborn.apk"
 
-[ -x "$BT/aapt2.exe" ] || BT="$SDK/build-tools/34.0.0"
-[ -f "$AJ" ] || AJ="$SDK/platforms/android-35/android.jar"
+echo "> SDK: build-tools $(basename "$BT") · plataforma $(basename "$(dirname "$AJ")") · minSdk $MIN_SDK · targetSdk $TARGET_SDK"
 
 cd "$HERE"
 rm -rf build
 mkdir -p build/gen build/classes build/dex build/res
 
 echo "> sincronizando assets"
-node "$HERE/../tools/sync-assets.mjs"
+( cd "$HERE/.." && node tools/sync-assets.mjs )
 
 echo "> aapt2 compile"
 "$BT/aapt2.exe" compile --dir app/src/main/res -o build/res.zip
@@ -28,6 +35,8 @@ echo "> aapt2 link"
   -A app/src/main/assets \
   --java build/gen \
   --auto-add-overlay \
+  --min-sdk-version "$MIN_SDK" \
+  --target-sdk-version "$TARGET_SDK" \
   build/res.zip
 
 echo "> javac"
@@ -36,7 +45,7 @@ javac -nowarn -source 11 -target 11 -classpath "$AJ" -d build/classes @build/sou
 [ -f build/classes/ai/reborn/frivclassic/MainActivity.class ]
 
 echo "> d8"
-"$BT/d8.bat" --lib "$AJ" --min-api 24 --output build/dex $(find build/classes -name '*.class')
+"$BT/d8.bat" --lib "$AJ" --min-api "$MIN_SDK" --output build/dex $(find build/classes -name '*.class')
 
 echo "> package"
 cp build/base.apk build/unsigned.apk
@@ -63,7 +72,9 @@ mkdir -p "$OUT"
 KS="$(cygpath -w "$HERE/android-keys/debug.keystore")"
 IN="$(cygpath -w "$HERE/build/aligned.apk")"
 OUTF="$(cygpath -w "$OUT/$APK_NAME")"
-"$BT/apksigner.bat" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$OUTF" "$IN"
+"$BT/apksigner.bat" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
+  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+  --out "$OUTF" "$IN"
 
 "$BT/apksigner.bat" verify --print-certs "$OUTF" | head -3
 ls -lh "$OUT/$APK_NAME"

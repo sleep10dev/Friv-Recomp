@@ -49,6 +49,27 @@ Com uma interface inspirada no portal original, o projeto reúne **341 jogos**, 
 
 O catálogo foi reconstruído a partir dos dados do menu Flash original do Friv.
 
+## ▶️ Como rodar localmente
+
+O player busca os jogos em `web/games/`, então o app precisa ser servido pela pasta `web/`:
+
+- **Windows:** execute `Iniciar Friv Classic.bat` e abra `http://friv.com.localhost:4180/`.
+- **Linux/macOS:** execute `./iniciar-friv-classic.sh`.
+- **Manual:** `npm start` (ou `PORT=4180 node tools/serve.mjs`) e acesse `http://127.0.0.1:4180/`.
+
+Não abra `web/index.html` por dois cliques, nem use outro servidor cuja raiz não seja `web/`: nesses casos o Ruffle avisa que o SWF não existe, porque a URL dos jogos (`games/<id>/<id>.swf`) deixa de resolver.
+
+Use sempre o endereço `friv.com.localhost`, não `127.0.0.1`: vários SWFs do Friv são amarrados ao domínio e exibem **"The game is sitelocked"** quando a página não está em um host com `friv.com` no nome. O app Android usa `www.friv.com` como origem pelo mesmo motivo.
+
+## ✅ Verificação do catálogo
+
+```bash
+npm run verify                                  # confere arquivos, maiúsculas/minúsculas e cabeçalho SWF
+npm run verify -- --http http://127.0.0.1:4180  # confere também o HTTP de cada jogo
+```
+
+O comando lista qualquer jogo cujo arquivo esteja ausente, vazio, com nome fora do padrão ou inacessível pela URL.
+
 ## 📦 Biblioteca de jogos
 
 O código-fonte, o catálogo e as miniaturas estão disponíveis neste repositório. Os arquivos dos jogos (aproximadamente 1,6 GB) são distribuídos separadamente.
@@ -70,7 +91,7 @@ Cada plataforma possui sua própria release:
 
 - **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
 
-  `FrivClassicReborn.apk` (91 MB). Inclui 16 jogos offline desde a instalação; os demais são baixados e armazenados em cache conforme você joga.
+  `FrivClassicReborn.apk` (91 MB). Roda do Android 6.0 (API 23) ao Android 16 (API 36). Inclui 16 jogos offline desde a instalação; os demais são baixados e armazenados em cache conforme você joga.
 
 - **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
 

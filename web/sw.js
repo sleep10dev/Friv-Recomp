@@ -1,6 +1,6 @@
 /* Friv Classic Reborn — service worker */
-const SHELL = 'fcr-shell-v1';
-const THUMBS = 'fcr-thumbs-v1';
+const SHELL = 'fcr-shell-v2';
+const THUMBS = 'fcr-thumbs-v2';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -17,7 +17,9 @@ const SHELL_FILES = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting())
+    caches.open(SHELL)
+      .then(c => Promise.all(SHELL_FILES.map(f => c.add(f).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -38,33 +40,30 @@ self.addEventListener('fetch', event => {
   // Jogos e wasm nunca entram no cache: são grandes e já vivem no disco.
   if (url.pathname.includes('/games/') || url.pathname.endsWith('.wasm')) return;
 
-  if (url.pathname.includes('/thumbs/')) {
-    event.respondWith(
-      caches.open(THUMBS).then(async cache => {
-        const hit = await cache.match(req);
-        if (hit) return hit;
-        const net = await fetch(req);
-        if (net.ok) cache.put(req, net.clone());
-        return net;
-      }).catch(() => fetch(req))
-    );
-    return;
-  }
-
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // Código e dados: rede primeiro, cache só como reserva offline. Assim uma
+  // correção publicada nunca fica presa atrás de um cache antigo.
+  const revalidate = req.mode === 'navigate'
+    || /\.(html|js|mjs|json|webmanifest|css)$/i.test(url.pathname);
+  if (revalidate) {
     event.respondWith(
       fetch(req).then(net => {
-        const copy = net.clone();
-        caches.open(SHELL).then(c => c.put('./index.html', copy)).catch(() => {});
+        if (net && net.ok) {
+          const copy = net.clone();
+          caches.open(SHELL).then(c => c.put(req, copy)).catch(() => {});
+        }
         return net;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
     );
     return;
   }
 
   event.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(net => {
-      if (net.ok) caches.open(SHELL).then(c => c.put(req, net.clone())).catch(() => {});
+      if (net.ok) {
+        const bucket = url.pathname.includes('/thumbs/') ? THUMBS : SHELL;
+        const copy = net.clone();
+        caches.open(bucket).then(c => c.put(req, copy)).catch(() => {});
+      }
       return net;
     }))
   );

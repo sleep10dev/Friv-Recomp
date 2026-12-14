@@ -225,13 +225,42 @@
   /* ---------------- player ---------------- */
 
   let rufflePlayer = null;
+  let openSeq = 0;
 
-  function openGame(id, opts = {}) {
+  /* URL absoluta a partir do documento: independe de /index.html, de hash routing
+     e de a página ter sido aberta em http://, file:// ou dentro do app desktop. */
+  function gameUrl(g) {
+    const rel = 'games/' + g.file.split('/').map(encodeURIComponent).join('/');
+    return new URL(rel, document.baseURI).href;
+  }
+
+  function clearStage() {
+    const stage = $('#stage');
+    [...stage.querySelectorAll('ruffle-player, iframe, ruffle-embed')].forEach(n => n.remove());
+    if (rufflePlayer) { try { rufflePlayer.destroy(); } catch (e) {} rufflePlayer = null; }
+  }
+
+  /* HEAD antes de criar o player: se o arquivo não responde, mostra o motivo real
+     (caminho + status HTTP) em vez de deixar o Ruffle exibir erro genérico. */
+  async function probe(url) {
+    if (!/^https?:/i.test(location.protocol)) return { ok: true, checked: false };
+    try {
+      const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      if (r.status === 405 || r.status === 501) return { ok: true, checked: false };
+      return { ok: r.ok, checked: true, status: r.status, size: Number(r.headers.get('content-length') || 0) };
+    } catch (e) {
+      return { ok: true, checked: false };
+    }
+  }
+
+  async function openGame(id, opts = {}) {
     const g = BY_ID.get(id);
     if (!g) { location.hash = '#/'; return; }
     state.current = g;
     markRecent(g);
 
+    const token = ++openSeq;
+    const live = () => token === openSeq;
     const player = $('#player');
     player.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -247,58 +276,72 @@
     loading.classList.remove('hide');
     loading.hidden = false;
     error.hidden = true;
+    $('#stage-error-detail').textContent = '';
+    clearStage();
 
-    [...stage.querySelectorAll('ruffle-player, iframe, ruffle-embed')].forEach(n => n.remove());
-    if (rufflePlayer) { try { rufflePlayer.destroy(); } catch (e) {} rufflePlayer = null; }
+    const url = gameUrl(g);
+    const shown = decodeURIComponent(url).replace(/^.*\/games\//, 'games/');
 
-    const url = 'games/' + g.file;
     let settled = false;
-    const done = () => { if (settled) return; settled = true; loading.classList.add('hide'); setTimeout(() => { loading.hidden = true; }, 320); };
+    const done = () => {
+      if (settled || !live()) return;
+      settled = true;
+      loading.classList.add('hide');
+      setTimeout(() => { if (settled) loading.hidden = true; }, 320);
+    };
     const fail = detail => {
+      if (settled || !live()) return;
       settled = true;
       loading.hidden = true;
       error.hidden = false;
       $('#stage-error-detail').textContent = detail || '';
     };
 
-    const watchdog = setTimeout(() => done(), 12000);
+    const notFound = status => fail(shown + ' — o servidor respondeu HTTP ' + status + '; o arquivo do jogo não foi encontrado.');
+
+    const seen = await probe(url);
+    if (!live()) return;
+    if (seen.checked && !seen.ok) return notFound(seen.status);
 
     if (g.kind === 'flash') {
       const ruffle = window.RufflePlayer && window.RufflePlayer.newest && window.RufflePlayer.newest();
-      if (!ruffle) { fail('Ruffle não carregou.'); return; }
+      if (!ruffle) return fail('O Ruffle não inicializou. Recarregue a página e tente de novo.');
       const p = ruffle.createPlayer();
       p.id = 'ruffle-' + g.id;
       p.style.width = '100%';
       p.style.height = '100%';
       p.addEventListener('loadedmetadata', done);
-      p.addEventListener('error', () => fail('Arquivo Flash ausente ou corrompido.'));
+      p.addEventListener('loadeddata', done);
+      p.addEventListener('error', () => fail(shown + ' — o Ruffle não conseguiu abrir este SWF (arquivo inválido ou corrompido).'));
       stage.appendChild(p);
       rufflePlayer = p;
-      p.load(url).catch(err => {
-        console.error(err);
-        setTimeout(() => {
-          if (!settled) fail(String(err && err.message ? err.message : err));
-        }, 1500);
-      });
+      const timeout = setTimeout(() => fail(shown + ' — o Ruffle não terminou de carregar o arquivo em 30 s.'), 30000);
+      try {
+        await p.load(url);
+        clearTimeout(timeout);
+        if (live()) done();
+      } catch (err) {
+        clearTimeout(timeout);
+        console.error('falha ao carregar ' + url, err);
+        fail(shown + ' — falha ao carregar: ' + (err && err.message ? err.message : String(err)));
+      }
     } else {
       const frame = document.createElement('iframe');
       frame.src = url;
       frame.title = g.title;
       frame.allow = 'autoplay; fullscreen; gamepad; clipboard-write';
-      frame.addEventListener('load', () => { clearTimeout(watchdog); done(); });
+      frame.addEventListener('load', done);
+      frame.addEventListener('error', () => fail(shown + ' — o navegador não conseguiu abrir o arquivo do jogo.'));
       stage.appendChild(frame);
-      setTimeout(() => { if (!settled) done(); }, 6000);
+      setTimeout(() => fail(shown + ' — o jogo HTML5 não terminou de carregar em 30 s.'), 30000);
     }
-    clearTimeout(watchdog);
-    setTimeout(done, 13000);
     if (opts.autoplay) document.activeElement && document.activeElement.blur();
   }
 
   function closePlayer(opts = {}) {
     if (!state.current) return;
-    const stage = $('#stage');
-    [...stage.querySelectorAll('ruffle-player, iframe, ruffle-embed')].forEach(n => n.remove());
-    if (rufflePlayer) { try { rufflePlayer.destroy(); } catch (e) {} rufflePlayer = null; }
+    openSeq++;
+    clearStage();
     state.current = null;
     $('#player').hidden = true;
     document.body.style.overflow = '';
@@ -323,8 +366,13 @@
   function route() {
     const hash = location.hash || '#/';
     const m = hash.match(/^#\/jogo\/(.+)$/);
-    if (m) openGame(decodeURIComponent(m[1]));
-    else if (state.current) closePlayer({ keepHash: true });
+    if (m) {
+      const id = decodeURIComponent(m[1]);
+      /* No Chromium, mudar location.hash dispara popstate E hashchange: sem esta
+         guarda o jogo é aberto duas vezes (dois players, download duplicado). */
+      if (state.current && state.current.id === id) return;
+      openGame(id);
+    } else if (state.current) closePlayer({ keepHash: true });
   }
 
   /* ---------------- init ---------------- */

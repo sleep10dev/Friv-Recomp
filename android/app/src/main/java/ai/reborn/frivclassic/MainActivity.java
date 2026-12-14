@@ -4,9 +4,12 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.res.AssetManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
@@ -39,6 +42,12 @@ public class MainActivity extends Activity {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Android 9+: ocupa também a área do recorte (notch). A partir do Android 15 a
+        // renderização edge-to-edge é obrigatória, então o app é montado já desse jeito.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            getWindow().getAttributes().layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#2a0049"));
@@ -55,10 +64,10 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (!request.isForMainFrame() && request.getMethod().equals("GET")) {
-                    WebResourceResponse r = serve(request.getUrl().getPath());
-                    if (r != null) return r;
-                } else if (request.isForMainFrame()) {
+                String method = request.getMethod();
+                // GET e HEAD: o player verifica o arquivo com HEAD antes de carregar o SWF,
+                // então o HEAD também precisa sair dos assets (e não da rede).
+                if (request.isForMainFrame() || "GET".equals(method) || "HEAD".equals(method)) {
                     WebResourceResponse r = serve(request.getUrl().getPath());
                     if (r != null) return r;
                 }
@@ -75,6 +84,7 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
+        registerBackCallback();
         web.loadUrl(APP_HOST + "/index.html");
     }
 
@@ -149,7 +159,12 @@ public class MainActivity extends Activity {
     private WebResourceResponse response(String path, InputStream stream) {
         Map<String, String> headers = new HashMap<>();
         headers.put("Access-Control-Allow-Origin", "*");
-        headers.put("Cache-Control", "public, max-age=86400");
+        // Código e dados sempre revalidam: uma atualização do app nunca fica presa
+        // no cache HTTP do WebView. Jogos e mídia podem ficar em cache.
+        String p = path.toLowerCase();
+        boolean revalidate = p.endsWith(".html") || p.endsWith(".htm") || p.endsWith(".js")
+                || p.endsWith(".json") || p.endsWith(".webmanifest") || p.endsWith(".css");
+        headers.put("Cache-Control", revalidate ? "no-cache" : "public, max-age=86400");
         WebResourceResponse r = new WebResourceResponse(mime(path), "UTF-8", stream);
         r.setResponseHeaders(headers);
         return r;
@@ -180,8 +195,24 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        handleBack();
+    }
+
+    /* Voltar: no Android 13+ (API 33) o botão/gesto passa pelo OnBackInvokedDispatcher.
+       Com targetSdk 35+ o atributo enableOnBackInvokedCallback é ignorado e
+       onBackPressed() deixa de ser chamado, então o callback precisa ser registrado. */
+    private void registerBackCallback() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    this::handleBack);
+        }
+    }
+
+    private void handleBack() {
         web.evaluateJavascript("(window.fcrBack && window.fcrBack()) ? '1' : '0'", value -> {
-            if (value == null || value.contains("0")) finish();
+            if (value != null && value.contains("1")) return;
+            finish();
         });
     }
 
@@ -199,7 +230,17 @@ public class MainActivity extends Activity {
     }
 
     private void hideSystemUi() {
-        getWindow().getDecorView().setSystemUiVisibility(
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false);
+            WindowInsetsController c = window.getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+            return;
+        }
+        window.getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                         | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION

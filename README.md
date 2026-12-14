@@ -1,113 +1,127 @@
-# Friv Classic Reborn
+# 🎮 Friv Classic Reborn
 
-Reconstrução do menu clássico do Friv como plataforma moderna, multiplataforma e offline:
-**341 jogos** originais (314 Flash + 27 HTML5) rodando sem plugin — no navegador, no desktop (Electron)
-e no Android (APK).
+**A nostalgia dos jogos clássicos de navegador está de volta!**
 
-> Este repositório traz o **código, o catálogo e as miniaturas**. Os arquivos dos jogos (1,6 GB)
-> não são versionados: baixe-os com `npm run fetch-games`, e o app funciona 100% offline a partir daí.
-> Sem esse passo o app também funciona — cada jogo é baixado e guardado em cache na primeira vez que abre.
+O Friv Classic Reborn é um projeto de preservação e reconstrução do menu clássico do Friv, trazendo de volta a experiência que marcou uma geração de jogadores.
 
-## Começando
+Com uma interface inspirada no portal original, o projeto reúne **341 jogos**, combinando títulos Flash e HTML5 em uma plataforma moderna, multiplataforma e sem necessidade do antigo plugin Flash.
 
-```bash
-npm install          # dependências (só o Electron)
-npm run fetch-games  # baixa os 341 jogos para web/games (1,6 GB, opcional)
-npm start            # servidor local
-```
+## ✨ Recursos
 
-Abra **http://friv.com.localhost:4180**.
+- Interface inspirada no Friv clássico.
+- Catálogo com 341 jogos.
+- Suporte a jogos Flash e HTML5.
+- Execução de jogos Flash através do Ruffle.
+- Busca por nome e descrição.
+- Filtros por categoria.
+- Sistema de favoritos.
+- Histórico de jogos recentes.
+- Tela cheia e navegação por teclado.
+- Interface responsiva.
+- Suporte a funcionamento offline.
+- Compatibilidade com navegador, Windows e Android.
 
-> Use exatamente esse endereço, e não `127.0.0.1`: vários jogos HTML5 verificam o domínio e só
-> rodam em domínios `friv.com`. `friv.com.localhost` resolve para a própria máquina em qualquer
-> navegador moderno, então os jogos passam na verificação sem depender da internet.
+## 💻 Plataformas
 
-## O que tem aqui
+- **Web:** acesso pelo navegador.
+- **Windows:** aplicativo baseado em Electron.
+- **Android:** aplicativo em formato APK.
 
-| Pasta | Conteúdo |
-| --- | --- |
-| `web/` | App completo (HTML/CSS/JS puro): catálogo, miniaturas, Ruffle, service worker |
-| `web/games/` | Biblioteca de jogos (não versionada — `npm run fetch-games`) |
-| `desktop/` | Casca Electron (`main.cjs`) que serve `web/` e abre a janela |
-| `android/` | Projeto Android nativo (WebView + interceptação de rede com cache) |
-| `tools/` | Servidor local, downloader, builds, smoke test |
-| `dist/` | Artefatos gerados (APK e app de desktop) |
-| `_original-site/` | Backup dos arquivos originais baixados do site, intactos |
+## 🛠️ Tecnologias
 
-## Plataformas
+- HTML, CSS e JavaScript.
+- Ruffle (WebAssembly).
+- Electron.
+- Android WebView.
+- Service Worker.
+- Node.js.
 
-### Navegador (PWA)
-`npm start` e abra o endereço acima. O app é instalável (manifest + service worker): o
-Chrome/Edge oferece "Instalar app", ele abre em janela própria e continua funcionando offline
-depois da primeira visita — o service worker guarda o app shell, não os jogos.
+## 📊 Sobre o catálogo
 
-### Desktop (Electron)
-```bash
-npm run desktop        # desenvolvimento
-npm run build:desktop  # monta dist/desktop/Friv Classic Reborn/
-```
-A pasta gerada é portátil: copie para onde quiser. O executável tem ícone e metadados próprios.
+| Conteúdo | Quantidade |
+|---|---:|
+| Total de jogos | 341 |
+| Jogos Flash | 314 |
+| Jogos HTML5 | 27 |
+| Miniaturas originais | 339 |
 
-### Android (APK)
-```bash
-npm run build:android  # gera dist/FrivClassicReborn.apk
-```
-O APK traz **16 jogos embutidos** (lista em `android/starter-pack.txt`) para funcionar offline de
-fábrica; os outros 325 são baixados do servidor original e guardados em cache na primeira abertura.
-Instale permitindo "fontes desconhecidas".
+O catálogo foi reconstruído a partir dos dados do menu Flash original do Friv.
 
-## Arquitetura
+## 📜 Créditos
 
-- **Player Flash:** [Ruffle](https://ruffle.rs) 0.8 (WebAssembly) embutido em `web/vendor/ruffle`,
-  com autoplay ligado e sem overlay de "click to play".
-- **Player HTML5:** iframe local com os arquivos originais do jogo.
-- **Servidor local** (`tools/serve.mjs`): estático com MIME correto para `.swf`/`.wasm`, fallback
-  automático para `friv.com` quando falta um arquivo e cache em `web/.cache`.
-- **Android:** `MainActivity` intercepta todas as requisições de `http://www.friv.com/...`
-  (`shouldInterceptRequest`): serve primeiro os assets do APK, depois o cache em `getCacheDir()`,
-  depois baixa do site original. Sem CORS e sem porta aberta.
-- **Desktop:** o processo principal do Electron sobe o mesmo servidor e carrega
-  `http://friv.com.localhost:4191`, com cache em `%APPDATA%/Friv Classic Reborn/remote-cache`.
+Este projeto possui finalidade de preservação histórica e recriação da experiência original do Friv.
 
-## Recursos do app
+Os jogos, personagens, nomes, descrições e miniaturas pertencem aos seus respectivos autores e detentores de direitos.
 
-- Grade estilo menu clássico, com miniaturas (WebP, 5 MB no total) e play no hover.
-- Busca instantânea por nome/descrição e filtros por categoria (inclui "Diversos").
-- Favoritos e "continuar jogando" salvos em `localStorage`.
-- Tela cheia (`F`), voltar (`Esc`), jogo aleatório, navegação por teclado, layout responsivo.
-- PWA instalável e offline.
+O repositório disponibiliza o código-fonte, o catálogo e as miniaturas. Os arquivos dos jogos são obtidos separadamente.
 
-## Estado de verificação
+O Ruffle é distribuído sob as licenças MIT e Apache 2.0.
 
-- 341/341 jogos carregados com sucesso em teste automatizado (Ruffle para Flash, iframe para HTML5).
-- 339 miniaturas originais; as 2 restantes usam placeholder com gradiente e inicial.
-- PWA: service worker ativo e grade completa renderizando com a rede desligada.
-- Desktop: executável abre com 341 cartões, ícone e metadados próprios.
-- Android: APK assinado e auditado (assets, dex, assinatura); execução em aparelho não testada
-  nesta máquina por falta de virtualização para emulador.
+---
 
-## Scripts
+**Friv Classic Reborn — revivendo a nostalgia dos jogos de navegador.**
 
-| Comando | O que faz |
-| --- | --- |
-| `npm start` | Servidor local em `http://friv.com.localhost:4180` |
-| `npm run fetch-games` | Baixa os jogos que faltam para `web/games` |
-| `npm run desktop` | Abre o app no Electron |
-| `npm run build:desktop` | Monta a pasta portátil do desktop |
-| `npm run build:android` | Sincroniza assets e gera o APK assinado |
-| `npm run smoke` | Smoke test do Electron (341 cartões + Ruffle) |
+---
 
-Requisitos: Node 20+, JDK 21+, Android SDK (build-tools 34/35, platform 34/35) para o APK.
+# 🇺🇸 English
 
-## Catálogo
+**The nostalgia of classic browser games is back!**
 
-`web/data/games.js` descreve cada jogo: `id` (slug), `title`, `desc`, `kind` (`flash`/`html`),
-`file` (caminho relativo) e `cats`. Foi recuperado do `frivMenuPhoenix.swf` original — o menu Flash
-que o site referenciava mas não distribuía. De 348 entradas, 341 tinham arquivos jogáveis; 7 não
-existem mais no servidor original.
+Friv Classic Reborn is a preservation and recreation project inspired by the original Friv menu, bringing back the experience that defined a generation of gamers.
 
-## Créditos e escopo
+Featuring an interface inspired by the original portal, the project brings together **341 games**, combining Flash and HTML5 titles in a modern, cross-platform experience without requiring the old Flash plugin.
 
-Projeto de **preservação histórica**. Os jogos, nomes, descrições e miniaturas pertencem aos seus
-respectivos autores/portais; este repositório mantém apenas código de execução e metadados, e baixa
-os arquivos dos jogos do servidor público original quando solicitado. Ruffle é MIT/Apache-2.0.
+## ✨ Features
+
+- Interface inspired by classic Friv.
+- Catalog featuring 341 games.
+- Support for Flash and HTML5 games.
+- Flash game emulation powered by Ruffle.
+- Search by name and description.
+- Category filters.
+- Favorites system.
+- Recently played games.
+- Fullscreen mode and keyboard navigation.
+- Responsive interface.
+- Offline support.
+- Browser, Windows and Android compatibility.
+
+## 💻 Platforms
+
+- **Web:** play directly in your browser.
+- **Windows:** Electron-based desktop application.
+- **Android:** APK application.
+
+## 🛠️ Technologies
+
+- HTML, CSS and JavaScript.
+- Ruffle (WebAssembly).
+- Electron.
+- Android WebView.
+- Service Worker.
+- Node.js.
+
+## 📊 Game Catalog
+
+| Content | Quantity |
+|---|---:|
+| Total games | 341 |
+| Flash games | 314 |
+| HTML5 games | 27 |
+| Original thumbnails | 339 |
+
+The catalog was reconstructed from data recovered from the original Friv Flash menu.
+
+## 📜 Credits
+
+This project is intended for historical preservation and recreation of the original Friv experience.
+
+Games, characters, names, descriptions and thumbnails belong to their respective creators and rights holders.
+
+This repository provides the source code, catalog and thumbnails. Game files are obtained separately.
+
+Ruffle is distributed under the MIT and Apache 2.0 licenses.
+
+---
+
+**Friv Classic Reborn — bringing back the nostalgia of browser gaming.**

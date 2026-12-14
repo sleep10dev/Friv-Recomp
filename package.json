@@ -17,7 +17,10 @@
     "build:linux:appimage": "electron-builder --linux AppImage",
     "build:linux:deb": "electron-builder --linux deb",
     "build:linux:rpm": "electron-builder --linux rpm",
-    "build:linux:dir": "electron-builder --linux dir"
+    "build:linux:dir": "electron-builder --linux dir",
+    "build:linux:portable": "node tools/build-linux-portable.mjs",
+    "build:linux:appimage:local": "bash tools/build-linux-appimage.sh",
+    "build:linux:deb:local": "python tools/build-linux-deb.py"
   },
   "devDependencies": {
     "electron": "^33.2.0",

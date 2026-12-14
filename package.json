@@ -12,7 +12,12 @@
     "build:android": "bash tools/build-android.sh",
     "smoke": "electron tools/smoke-electron.cjs",
     "fetch-games": "node tools/fetch-games.mjs",
-    "sync:assets": "node tools/sync-assets.mjs"
+    "sync:assets": "node tools/sync-assets.mjs",
+    "build:linux": "electron-builder --linux AppImage deb",
+    "build:linux:appimage": "electron-builder --linux AppImage",
+    "build:linux:deb": "electron-builder --linux deb",
+    "build:linux:rpm": "electron-builder --linux rpm",
+    "build:linux:dir": "electron-builder --linux dir"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -23,7 +28,8 @@
     "productName": "Friv Classic Reborn",
     "copyright": "Projeto de preservação — jogos © seus autores",
     "directories": {
-      "output": "dist/desktop"
+      "output": "dist/desktop",
+      "buildResources": "assets"
     },
     "files": [
       "desktop/**/*",
@@ -44,15 +50,65 @@
     },
     "linux": {
       "target": [
-        "dir"
+        "AppImage",
+        "deb"
       ],
-      "icon": "assets/icon.png"
+      "category": "Game",
+      "icon": "assets/icon.png",
+      "maintainer": "sleep10dev <350853612+sleep10dev@users.noreply.github.com>",
+      "vendor": "Friv Classic Reborn",
+      "synopsis": "Os clássicos do Friv, offline",
+      "description": "Friv Classic Reborn reúne 341 jogos clássicos do Friv (Flash via Ruffle e HTML5) em um launcher offline para Linux, Windows, Android e navegador.",
+      "executableArgs": [
+        "--no-sandbox"
+      ],
+      "desktop": {
+        "entry": {
+          "Name": "Friv Classic Reborn",
+          "GenericName": "Jogos clássicos",
+          "Comment": "341 clássicos do Friv com Flash via Ruffle",
+          "Categories": "Game;ArcadeGame;",
+          "Keywords": "friv;flash;jogos;games;clássicos;"
+        }
+      },
+      "artifactName": "FrivClassicReborn-${version}-${arch}.${ext}"
     },
     "mac": {
       "target": [
         "dir"
       ],
       "icon": "assets/icon.png"
+    },
+    "appImage": {
+      "artifactName": "FrivClassicReborn-${version}-${arch}.AppImage"
+    },
+    "deb": {
+      "artifactName": "friv-classic-reborn_${version}_${arch}.deb",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    },
+    "rpm": {
+      "artifactName": "friv-classic-reborn-${version}.${arch}.rpm",
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libuuid",
+        "libsecret"
+      ]
     }
   },
   "author": "Friv Classic Reborn"

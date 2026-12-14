@@ -26,9 +26,11 @@ rm(path.join(ROOT, 'dist', 'desktop-lite'));
 
 console.log('> runtime Electron');
 copyDir(SRC, OUT);
-const exe = path.join(OUT, 'electron.exe');
-const branded = path.join(OUT, 'Friv Classic Reborn.exe');
+const isWin = process.platform === 'win32';
+const exe = path.join(OUT, isWin ? 'electron.exe' : 'electron');
+const branded = path.join(OUT, isWin ? 'Friv Classic Reborn.exe' : 'friv-classic-reborn');
 if (fs.existsSync(exe)) fs.renameSync(exe, branded);
+if (!isWin && fs.existsSync(branded)) fs.chmodSync(branded, 0o755);
 rm(path.join(OUT, 'resources', 'default_app.asar'));
 
 console.log('> app');
@@ -52,7 +54,7 @@ for (const id of pack) {
 console.log('> icone');
 const rcedit = path.join(ROOT, 'tools', 'bin', 'rcedit.exe');
 const ico = path.join(ROOT, 'assets', 'icon.ico');
-if (fs.existsSync(rcedit) && fs.existsSync(ico)) {
+if (isWin && fs.existsSync(rcedit) && fs.existsSync(ico)) {
   try {
     execFileSync(rcedit, [branded, '--set-icon', ico,
       '--set-version-string', 'ProductName', 'Friv Classic Reborn',

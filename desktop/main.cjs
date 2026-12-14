@@ -8,9 +8,11 @@ const os = require('node:os');
 
 const WEB_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..', 'web');
 let CACHE_ROOT = '';
-const REMOTE = 'https://www.friv.com';
-const PORT = 4191;
+let appPort = 0;
+const REMOTE = process.env.FCR_REMOTE || 'https://www.friv.com';
 const HOST = 'friv.com.localhost';
+
+app.setName('Friv Classic Reborn');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -79,7 +81,13 @@ function startServer() {
       if (urlPath.startsWith('/games/')) return fetchRemote('/z' + urlPath, res);
       send(res, 404, { 'content-type': 'text/plain' }, '404 ' + urlPath);
     });
-    server.listen(PORT, '127.0.0.1', () => resolve(server));
+    server.once('error', err => { console.error('servidor local falhou:', err); resolve(null); });
+    const wanted = Number(process.env.FCR_PORT || 0);
+    server.listen(wanted, '127.0.0.1', () => {
+      appPort = server.address().port;
+      console.log('servidor local em http://' + HOST + ':' + appPort);
+      resolve(server);
+    });
   });
 }
 
@@ -106,7 +114,7 @@ async function createWindow() {
     {
       label: 'Jogo',
       submenu: [
-        { label: 'Início', accelerator: 'Alt+Home', click: () => win.loadURL('http://' + HOST + ':' + PORT + '/index.html') },
+        { label: 'Início', accelerator: 'Alt+Home', click: () => win.loadURL('http://' + HOST + ':' + appPort + '/index.html') },
         { label: 'Recarregar', accelerator: 'CmdOrCtrl+R', click: () => win.webContents.reload() },
         { label: 'Tela cheia', accelerator: 'F11', click: () => win.setFullScreen(!win.isFullScreen()) },
         { type: 'separator' },
@@ -129,10 +137,21 @@ async function createWindow() {
   ]));
 
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  await win.loadURL('http://' + HOST + ':' + PORT + '/index.html');
+  await win.loadURL('http://' + HOST + ':' + appPort + '/index.html');
 
   if (process.env.FCR_SMOKE) {
     await new Promise(r => setTimeout(r, 3500));
+    const game = process.env.FCR_SMOKE_GAME;
+    if (game) {
+      await win.webContents.executeJavaScript("location.hash = '#/jogo/" + game + "'");
+      await new Promise(r => setTimeout(r, Number(process.env.FCR_SMOKE_WAIT || 9000)));
+      const state = await win.webContents.executeJavaScript(
+        "JSON.stringify({hash: location.hash," +
+        " kind: document.querySelector('#stage ruffle-player') ? 'flash' : (document.querySelector('#stage iframe') ? 'html5' : 'none')," +
+        " loading: !document.getElementById('stage-loading').hidden," +
+        " error: !document.getElementById('stage-error').hidden})");
+      console.log('GAME ' + state);
+    }
     const image = await win.webContents.capturePage();
     fs.writeFileSync(process.env.FCR_SMOKE, image.toPNG());
     const info = await win.webContents.executeJavaScript("document.querySelectorAll('#grid .card').length + ' cards | ' + document.title");
@@ -145,6 +164,11 @@ app.whenReady().then(async () => {
   CACHE_ROOT = path.join(app.getPath('userData'), 'remote-cache');
   fs.mkdirSync(CACHE_ROOT, { recursive: true });
   await startServer();
+  if (!appPort) {
+    dialog.showErrorBox('Friv Classic Reborn', 'Não foi possível iniciar o servidor local.');
+    app.exit(1);
+    return;
+  }
   await createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

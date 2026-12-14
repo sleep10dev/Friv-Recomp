@@ -24,13 +24,15 @@ rm(path.join(ROOT, 'dist', 'desktop'));
 console.log('> copiando runtime Electron');
 copyDir(SRC, OUT);
 
-const exe = path.join(OUT, 'electron.exe');
-const branded = path.join(OUT, 'Friv Classic Reborn.exe');
+const isWin = process.platform === 'win32';
+const exe = path.join(OUT, isWin ? 'electron.exe' : 'electron');
+const branded = path.join(OUT, isWin ? 'Friv Classic Reborn.exe' : 'friv-classic-reborn');
 if (fs.existsSync(exe)) fs.renameSync(exe, branded);
+if (!isWin && fs.existsSync(branded)) fs.chmodSync(branded, 0o755);
 
 const rcedit = path.join(ROOT, 'tools', 'bin', 'rcedit.exe');
 const ico = path.join(ROOT, 'assets', 'icon.ico');
-if (fs.existsSync(rcedit) && fs.existsSync(ico) && fs.existsSync(branded)) {
+if (isWin && fs.existsSync(rcedit) && fs.existsSync(ico) && fs.existsSync(branded)) {
   try {
     const { execFileSync } = await import('node:child_process');
     execFileSync(rcedit, [branded, '--set-icon', ico,

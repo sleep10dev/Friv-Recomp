@@ -359,6 +359,11 @@
     if (g.kind === 'flash') {
       const ruffle = window.RufflePlayer && window.RufflePlayer.newest && window.RufflePlayer.newest();
       if (!ruffle) return fail('O Ruffle não inicializou. Recarregue a página e tente de novo.');
+      /* Alguns SWFs carregam arquivos ao lado de si mesmos (níveis, sons, músicas),
+         como o Power Pamplona com a pasta content/. Sem isso o Ruffle resolve
+         esses caminhos a partir da página e os arquivos dão 404. */
+      const dir = g.file.includes('/') ? g.file.slice(0, g.file.lastIndexOf('/') + 1) : '';
+      if (window.RufflePlayer.config) window.RufflePlayer.config.base = new URL('games/' + dir, document.baseURI).href;
       const p = ruffle.createPlayer();
       p.id = 'ruffle-' + g.id;
       p.style.width = '100%';

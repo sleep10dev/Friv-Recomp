@@ -1,6 +1,7 @@
 /* Friv Classic Reborn — service worker */
-const SHELL = 'fcr-shell-v2';
-const THUMBS = 'fcr-thumbs-v2';
+const SHELL = 'fcr-shell-v3';
+const THUMBS = 'fcr-thumbs-v3';
+const MEDIA = 'fcr-media-v3';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -9,6 +10,10 @@ const SHELL_FILES = [
   './js/app.js',
   './data/games.js',
   './vendor/ruffle/ruffle.js',
+  /* Os .wasm do Ruffle ficam guardados desde a instalação: sem eles nenhum jogo
+     Flash abre, nem online (a rede busca o módulo antes do primeiro SWF). */
+  './vendor/ruffle/ruffle_web_bg.QDRSAAAZ.wasm',
+  './vendor/ruffle/ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm',
   './assets/fonts/frivFont.woff',
   './assets/ruffle/friv-logo-classic-loader.svg',
   './assets/img/icon-192.png',
@@ -26,7 +31,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== SHELL && k !== THUMBS).map(k => caches.delete(k))
+      keys.filter(k => k !== SHELL && k !== THUMBS && k !== MEDIA).map(k => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });
@@ -37,8 +42,20 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Jogos e wasm nunca entram no cache: são grandes e já vivem no disco.
-  if (url.pathname.includes('/games/') || url.pathname.endsWith('.wasm')) return;
+  /* Jogos e wasm: guarda na primeira abertura e serve do cache depois, para o
+     jogo já baixado continuar abrindo sem internet. */
+  if (url.pathname.includes('/games/') || url.pathname.endsWith('.wasm')) {
+    event.respondWith(
+      caches.match(req).then(hit => hit || fetch(req).then(net => {
+        if (net && net.ok) {
+          const copy = net.clone();
+          caches.open(MEDIA).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return net;
+      }))
+    );
+    return;
+  }
 
   // Código e dados: rede primeiro, cache só como reserva offline. Assim uma
   // correção publicada nunca fica presa atrás de um cache antigo.

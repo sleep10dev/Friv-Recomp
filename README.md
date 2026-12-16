@@ -91,7 +91,7 @@ Cada plataforma possui sua própria release:
 
 - **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
 
-  `FrivClassicReborn.apk` (314 MB). Roda do Android 6.0 (API 23) ao Android 16 (API 36), com controle na tela para os jogos de teclado. Inclui 80 jogos offline desde a instalação — inclusive todos os que não existem mais no servidor original; os demais são baixados e armazenados em cache conforme você joga.
+  `FrivClassicReborn.apk` (337 MB). Roda do Android 6.0 (API 23) ao Android 16 (API 36), com controle na tela para os jogos de teclado. Inclui 80 jogos offline desde a instalação — inclusive todos os que não existem mais no servidor original; os demais são baixados e armazenados em cache conforme você joga.
 
 - **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
 
@@ -191,7 +191,7 @@ Each platform has its own release:
 
 - **Android** — [**apps-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/apps-1.0)
 
-  `FrivClassicReborn.apk` (314 MB). Includes 80 games available offline from the start, including every title that no longer exists on the original server; the remaining games are downloaded and cached as you play.
+  `FrivClassicReborn.apk` (337 MB). Includes 80 games available offline from the start, including every title that no longer exists on the original server; the remaining games are downloaded and cached as you play.
 
 - **Linux (x64)** — [**linux-1.0**](https://github.com/sleep10dev/Friv-Recomp/releases/tag/linux-1.0)
 

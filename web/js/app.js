@@ -34,7 +34,9 @@
   if (window.RufflePlayer) {
     window.RufflePlayer.config = {
       autoplay: 'on',
-      unmuteOverlay: 'hidden',
+      /* 'hidden' escondia o botão que o Ruffle mostra quando o navegador barra
+         o som: o jogo ficava mudo sem nenhum jeito de ligar o áudio. */
+      unmuteOverlay: 'visible',
       letterbox: 'on',
       scale: 'showAll',
       quality: 'high',
@@ -352,9 +354,23 @@
 
     const notFound = status => fail(shown + ' — o servidor respondeu HTTP ' + status + '; o arquivo do jogo não foi encontrado.');
 
+    /* Sem internet, um jogo que nunca foi aberto não está no cache do service
+       worker: avisa isso em vez de mostrar o erro genérico do Ruffle. */
+    const offlineHint = () => navigator.onLine === false
+      ? '\n\nVocê está offline: este jogo ainda não foi aberto com internet, então não está guardado neste dispositivo. Os jogos já abertos continuam funcionando offline.'
+      : '';
+
     const seen = await probe(url);
     if (!live()) return;
     if (seen.checked && !seen.ok) return notFound(seen.status);
+
+    /* Offline, confere o cache antes de montar o player: assim o aviso é claro
+       em vez de depender do erro do Ruffle. */
+    if (navigator.onLine === false && window.caches) {
+      let cached = null;
+      try { cached = await caches.match(url); } catch (e) { /* sem Cache API */ }
+      if (!cached) return fail(shown + ' — você está offline e este jogo nunca foi aberto com internet, então ele não está guardado neste dispositivo. Os jogos já abertos continuam funcionando offline.');
+    }
 
     if (g.kind === 'flash') {
       const ruffle = window.RufflePlayer && window.RufflePlayer.newest && window.RufflePlayer.newest();
@@ -370,7 +386,7 @@
       p.style.height = '100%';
       p.addEventListener('loadedmetadata', done);
       p.addEventListener('loadeddata', done);
-      p.addEventListener('error', () => fail(shown + ' — o Ruffle não conseguiu abrir este SWF (arquivo inválido ou corrompido).'));
+      p.addEventListener('error', () => fail(shown + ' — o Ruffle não conseguiu abrir este SWF (arquivo inválido ou corrompido).' + offlineHint()));
       stage.appendChild(p);
       rufflePlayer = p;
       const timeout = setTimeout(() => fail(shown + ' — o Ruffle não terminou de carregar o arquivo em 30 s.'), 30000);
@@ -381,7 +397,7 @@
       } catch (err) {
         clearTimeout(timeout);
         console.error('falha ao carregar ' + url, err);
-        fail(shown + ' — falha ao carregar: ' + (err && err.message ? err.message : String(err)));
+        fail(shown + ' — falha ao carregar: ' + (err && err.message ? err.message : String(err)) + offlineHint());
       }
     } else {
       const frame = document.createElement('iframe');
